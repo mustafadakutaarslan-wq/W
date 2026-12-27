@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aurelia Matrimony | Mobile App Prototype</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        display: ['Cormorant Garamond', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        charcoal: '#111113',
+                        surface: '#18181b',
+                        gold: {
+                            100: '#f9f1d0',
+                            200: '#f3e5ab',
+                            300: '#e8cd6f',
+                            400: '#ddbd4b',
+                            500: '#d4af37',
+                            600: '#b59024',
+                            700: '#8e6f1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #050506;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 55%, #b59024 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 55%, #b59024 100%);
+        }
+
+        /* Subtle Ambient Desktop Backdrop */
+        .desktop-bg {
+            background: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14) 0%, rgba(5, 5, 6, 1) 60%);
+        }
+
+        /* Hide scrollbars inside mobile frame for clean app look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth transitions */
+        .screen-enter {
+            animation: screenEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes screenEnter {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast-enter {
+            animation: toastSlide 0.25s ease-out forwards;
+        }
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translate(-50%, -12px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+    </style>
+</head>
+<body class="desktop-bg flex items-center justify-center w-full h-full">
+
+    <!-- Phone Frame Wrapper (Full-screen on mobile, sleek Android bezel on desktop) -->
+    <div id="phone-frame" class="relative w-full h-full md:w-[412px] md:h-[850px] md:max-h-[94vh] bg-obsidian md:rounded-[42px] md:border-[8px] md:border-[#1c1c20] md:shadow-[0_25px_80px_rgba(0,0,0,0.9),0_0_0_1px_rgba(212,175,55,0.28)] flex flex-col overflow-hidden">
+
+        <!-- Desktop Android Status Bar & Camera Punch-Hole -->
+        <div class="hidden md:flex items-center justify-between px-6 pt-3 pb-1.5 bg-obsidian text-[11px] text-zinc-400 select-none shrink-0 z-30">
+            <span id="status-time" class="font-medium text-zinc-300">3:24</span>
+            <div class="w-3.5 h-3.5 rounded-full bg-[#0a0a0c] border border-zinc-800 shadow-inner"></div>
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-signal text-[10px]"></i>
+                <i class="fa-solid fa-wifi text-[10px]"></i>
+                <i class="fa-solid fa-battery-full text-[11px] text-gold-300"></i>
+            </div>
+        </div>
+
+        <!-- Global Toast Notification -->
+        <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-full bg-surface border border-gold-500/50 shadow-2xl shadow-black/80 text-xs font-medium text-gold-100 whitespace-nowrap toast-enter flex items-center gap-2">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-gold-400"></i>
+            <span id="toast-msg">Notification</span>
+        </div>
+
+        <!-- ==========================================================
+             1. AUTH SCREEN (SIGN UP / LOGIN)
+             ========================================================== -->
+        <section id="screen-auth" class="hidden flex-1 flex flex-col overflow-y-auto no-scrollbar px-6 pt-10 pb-8 bg-obsidian screen-enter">
+            <!-- Brand Header -->
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 mx-auto rounded-full border border-gold-500/60 bg-gold-500/10 flex items-center justify-center shadow-lg shadow-gold-500/15 mb-4">
+                    <svg class="w-8 h-8 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <circle cx="9.5" cy="12" r="5.5" />
+                        <circle cx="14.5" cy="12" r="5.5" />
+                    </svg>
+                </div>
+                <h1 class="font-serif text-3xl font-bold text-white tracking-wide">Aurelia Matrimony</h1>
+                <p class="text-[11px] uppercase tracking-[0.26em] text-gold-200/80 mt-1">Bespoke Rishta &amp; Matchmaking</p>
+            </div>
+
+            <!-- Auth Tabs -->
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-charcoal border border-white/10 mb-6">
+                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-lg text-xs font-semibold bg-gold-gradient text-obsidian transition-all">
+                    Log In
+                </button>
+                <button id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all">
+                    Sign Up
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-gold-200/80 mb-1.5 ml-1">Email or Phone</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                        <input id="login-email" required type="text" placeholder="e.g. demo@aurelia.pk" class="w-full pl-9 pr-4 py-3 rounded-xl bg-charcoal border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-gold-200/80 mb-1.5 ml-1">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                        <input id="login-password" required type="password" placeholder="Enter password" class="w-full pl-9 pr-4 py-3 rounded-xl bg-charcoal border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400 transition-colors">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gold-gradient text-obsidian font-semibold text-sm shadow-lg shadow-gold-500/20 hover:brightness-110 transition-all mt-2">
+                    Log In Securely
+                </button>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="form-signup" class="hidden space-y-4">
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-gold-200/80 mb-1.5 ml-1">Full Name</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                        <input id="signup-name" required type="text" placeholder="e.g. Hamza Ali" class="w-full pl-9 pr-4 py-3 rounded-xl bg-charcoal border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-gold-200/80 mb-1.5 ml-1">Email or Phone Number</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                        <input id="signup-email" required type="text" placeholder="e.g. hamza@email.com" class="w-full pl-9 pr-4 py-3 rounded-xl bg-charcoal border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-gold-200/80 mb-1.5 ml-1">Create Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                        <input id="signup-password" required type="password" minlength="4" placeholder="Minimum 4 characters" class="w-full pl-9 pr-4 py-3 rounded-xl bg-charcoal border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400 transition-colors">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gold-gradient text-obsidian font-semibold text-sm shadow-lg shadow-gold-500/20 hover:brightness-110 transition-all mt-2">
+                    Create Account
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="flex items-center gap-3 my-6">
+                <div class="flex-1 h-px bg-white/10"></div>
+                <span class="text-[10px] uppercase tracking-widest text-zinc-500">Quick Access</span>
+                <div class="flex-1 h-px bg-white/10"></div>
+            </div>
+
+            <!-- One-Click Demo Login -->
+            <button onclick="loginDemoAccount()" class="w-full py-3 rounded-xl bg-charcoal border border-gold-500/35 text-gold-200 text-xs font-semibold hover:bg-gold-500/10 transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-gold-400"></i>
+                <span>Continue with Demo Account</span>
+            </button>
+
+            <p class="text-[11px] text-center text-zinc-500 mt-auto pt-6">
+                <i class="fa-solid fa-shield-halved text-gold-500/80 mr-1"></i>
+                100% Private &amp; Verified Matrimonial Registry
+            </p>
+        </section>
+
+        <!-- ==========================================================
+             2. ONE-TIME FEE PAYWALL SCREEN
+             ========================================================== -->
+        <section id="screen-paywall" class="hidden flex-1 flex flex-col overflow-y-auto no-scrollbar px-5 pt-8 pb-6 bg-obsidian screen-enter">
+            <!-- Top Badge -->
+            <div class="flex items-center justify-between mb-6">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/35 text-gold-300 text-[10px] font-semibold uppercase tracking-widest">
+                    <i class="fa-solid fa-crown text-[9px]"></i> Membership Required
+                </span>
+                <button onclick="logout()" class="text-xs text-zinc-400 hover:text-white transition-colors">
+                    Logout
+                </button>
+            </div>
+
+            <!-- Title -->
+            <div class="text-center mb-6">
+                <h2 class="font-serif text-2xl font-bold text-white leading-tight mb-2">
+                    Unlock Verified <span class="text-gold-gradient">Rishta Access</span>
+                </h2>
+                <p class="text-xs text-zinc-400 leading-relaxed max-w-xs mx-auto">
+                    To keep our community serious, authentic, and spam-free, a one-time registration fee is required.
+                </p>
+            </div>
+
+            <!-- Price Card -->
+            <div class="rounded-2xl bg-gradient-to-br from-surface via-charcoal to-obsidian border border-gold-500/40 p-5 text-center shadow-xl shadow-black/50 mb-5">
+                <p class="text-[10px] uppercase tracking-[0.22em] text-gold-200/80 mb-1">One-Time Lifetime Registration Fee</p>
+                <div class="flex items-baseline justify-center gap-1.5 my-2">
+                    <span class="text-sm font-medium text-gold-300">Rs.</span>
+                    <span class="font-serif text-4xl font-bold text-white">1,500</span>
+                    <span class="text-xs text-zinc-400">PKR</span>
+                </div>
+                <p class="text-[11px] text-emerald-400 font-medium mb-4">No monthly renewals &bull; Pay once, access forever</p>
+                <div class="grid grid-cols-2 gap-2 text-left text-[11px] text-zinc-300 border-t border-white/10 pt-3.5">
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-gold-400 text-[10px]"></i> Smart AI Matching</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-gold-400 text-[10px]"></i> Unlimited Live Chat</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-gold-400 text-[10px]"></i> Verified Gold Badge</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-gold-400 text-[10px]"></i> Family Privacy Lock</div>
+                </div>
+            </div>
+
+            <!-- Payment Method Selector -->
+            <p class="text-[11px] uppercase tracking-wider text-gold-200/80 font-semibold mb-2.5 ml-1">Select Payment Method</p>
+            <div class="space-y-2.5 mb-6" id="payment-methods">
+                <button type="button" onclick="selectPaymentMethod('JazzCash')" data-method="JazzCash" class="pay-method-btn w-full p-3.5 rounded-xl bg-charcoal border border-gold-400 flex items-center justify-between transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400 font-bold text-xs">JC</div>
+                        <div class="text-left">
+                            <p class="text-sm font-semibold text-white">JazzCash Mobile Account</p>
+                            <p class="text-[10px] text-zinc-400">Instant mobile wallet approval</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-gold-400 check-icon"></i>
+                </button>
+
+                <button type="button" onclick="selectPaymentMethod('EasyPaisa')" data-method="EasyPaisa" class="pay-method-btn w-full p-3.5 rounded-xl bg-charcoal border border-white/10 flex items-center justify-between transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-xs">EP</div>
+                        <div class="text-left">
+                            <p class="text-sm font-semibold text-white">EasyPaisa Wallet</p>
+                            <p class="text-[10px] text-zinc-400">Fast &amp; secure transfer</p>
+                        </div>
+                    </div>
+                    <i class="fa-regular fa-circle text-zinc-600 check-icon"></i>
+                </button>
+
+                <button type="button" onclick="selectPaymentMethod('Card')" data-method="Card" class="pay-method-btn w-full p-3.5 rounded-xl bg-charcoal border border-white/10 flex items-center justify-between transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-300 text-sm">
+                            <i class="fa-regular fa-credit-card"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-sm font-semibold text-white">Debit / Credit Card</p>
+                            <p class="text-[10px] text-zinc-400">Visa, MasterCard, PayPak</p>
+                        </div>
+                    </div>
+                    <i class="fa-regular fa-circle text-zinc-600 check-icon"></i>
+                </button>
+            </div>
+
+            <!-- Pay Button -->
+            <div class="mt-auto">
+                <button id="btn-pay-unlock" onclick="processOneTimePayment()" class="w-full py-3.5 rounded-xl bg-gold-gradient text-obsidian font-bold text-sm shadow-lg shadow-gold-500/25 hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-lock-open text-xs"></i>
+                    <span>Pay Rs. 1,500 &amp; Unlock App</span>
+                </button>
+                <p class="text-[10px] text-center text-zinc-500 mt-3">
+                    <i class="fa-solid fa-lock mr-1"></i> Demo Prototype: Instant simulated verification
+                </p>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             3. PROFILE SETUP SCREEN
+             ========================================================== -->
+        <section id="screen-setup" class="hidden flex-1 flex flex-col overflow-y-auto no-scrollbar px-5 pt-6 pb-8 bg-obsidian screen-enter">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-white">Your Profile Setup</h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">Complete details for accurate match scoring.</p>
+                </div>
+                <button id="btn-cancel-setup" onclick="goToAppTab('matches')" class="hidden text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-300">
+                    Cancel
+                </button>
+            </div>
+
+            <form id="form-profile-setup" class="space-y-4">
+                <div class="p-4 rounded-2xl bg-charcoal border border-white/10 space-y-3.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-widest text-gold-400">Personal Details</p>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Gender</label>
+                            <select id="prof-gender" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                                <option value="Groom">Male (Groom)</option>
+                                <option value="Bride">Female (Bride)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Age (Years)</label>
+                            <input id="prof-age" required type="number" min="18" max="60" value="27" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Height</label>
+                            <input id="prof-height" required type="text" placeholder="e.g. 5'10&quot;" value="5'10&quot;" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">City</label>
+                            <input id="prof-city" required type="text" placeholder="e.g. Sialkot" value="Sialkot" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Education</label>
+                        <input id="prof-education" required type="text" placeholder="e.g. BS Computer Science" value="BS Computer Science" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Profession</label>
+                        <input id="prof-profession" required type="text" placeholder="e.g. Software Engineer" value="Software Engineer" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Family Background</label>
+                        <textarea id="prof-family" rows="2" placeholder="Briefly describe your family..." class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400 resize-none">Respectable, educated family with strong values.</textarea>
+                    </div>
+                </div>
+
+                <!-- Partner Preferences -->
+                <div class="p-4 rounded-2xl bg-charcoal border border-gold-500/25 space-y-3.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-widest text-gold-400">Partner Preferences</p>
+                    <p class="text-[10px] text-zinc-400 -mt-2">Used to calculate compatibility % on your Smart Matches feed.</p>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Min Age</label>
+                            <input id="pref-min-age" required type="number" min="18" max="60" value="22" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Max Age</label>
+                            <input id="pref-max-age" required type="number" min="18" max="60" value="30" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Preferred City</label>
+                            <input id="pref-city" type="text" placeholder="Any or Lahore" value="Lahore" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1">Preferred Field</label>
+                            <select id="pref-profession" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-white/10 text-xs text-white focus:outline-none focus:border-gold-400">
+                                <option value="Any">Any Profession</option>
+                                <option value="Doctors">Doctors</option>
+                                <option value="Engineers">Engineers</option>
+                                <option value="Business">Business</option>
+                                <option value="Abroad">Abroad Settled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gold-gradient text-obsidian font-bold text-sm shadow-lg shadow-gold-500/20 hover:brightness-110 transition-all">
+                    Save &amp; Find Best Matches
+                </button>
+            </form>
+        </section>
+
+        <!-- ==========================================================
+             MAIN APP SHELL (MATCHES, CHATS, ACCOUNT + BOTTOM NAV)
+             ========================================================== -->
+        <div id="main-app-shell" class="hidden flex-1 flex flex-col overflow-hidden bg-obsidian">
+
+            <!-- App Top Header -->
+            <header class="px-5 py-3.5 bg-obsidian/95 border-b border-white/10 flex items-center justify-between shrink-0 z-20">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full border border-gold-500/50 bg-gold-500/10 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="9.5" cy="12" r="5.5" />
+                            <circle cx="14.5" cy="12" r="5.5" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 id="header-title" class="font-serif text-lg font-bold text-white leading-tight">Smart Matches</h1>
+                        <p class="text-[9px] uppercase tracking-[0.2em] text-gold-300/80">Aurelia Matrimony</p>
+                    </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-300 text-[9px] font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-crown text-[8px]"></i> Paid
+                </span>
+            </header>
+
+            <!-- Scrollable Content Container -->
+            <main class="flex-1 overflow-hidden relative flex flex-col">
+
+                <!-- TAB 1: SMART MATCHES FEED -->
+                <div id="tab-view-matches" class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-6 space-y-4 screen-enter">
+                    <!-- Filter Chips -->
+                    <div id="match-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button data-chip="All" class="chip-btn shrink-0 px-4 py-1.5 rounded-full text-[11px] font-semibold bg-gold-gradient text-obsidian transition-all">All</button>
+                        <button data-chip="Best Match" class="chip-btn shrink-0 px-4 py-1.5 rounded-full text-[11px] font-medium bg-charcoal border border-white/10 text-zinc-300 transition-all">Best Match</button>
+                        <button data-chip="Doctors" class="chip-btn shrink-0 px-4 py-1.5 rounded-full text-[11px] font-medium bg-charcoal border border-white/10 text-zinc-300 transition-all">Doctors</button>
+                        <button data-chip="Engineers" class="chip-btn shrink-0 px-4 py-1.5 rounded-full text-[11px] font-medium bg-charcoal border border-white/10 text-zinc-300 transition-all">Engineers</button>
+                        <button data-chip="Business" class="chip-btn shrink-0 px-4 py-1.5 rounded-full text-[11px] font-medium bg-charcoal border border-white/10 text-zinc-300 transition-all">Business</button>
+                        <button data-chip="Abroad" class="chip-btn shrink-0 px-4 py-1.5 rounded-full text-[11px] font-medium bg-charcoal border border-white/10 text-zinc-300 transition-all">Abroad</button>
+                    </div>
+
+                    <!-- Matches List -->
+                    <div id="matches-list" class="space-y-3.5">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 2: REAL-TIME CHAT SCREEN -->
+                <div id="tab-view-chats" class="hidden flex-1 flex flex-col overflow-hidden screen-enter">
+                    <!-- Conversation List View -->
+                    <div id="chat-list-view" class="flex-1 overflow-y-auto no-scrollbar divide-y divide-white/5">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Active Live Chat View -->
+                    <div id="chat-thread-view" class="hidden flex-1 flex flex-col overflow-hidden bg-obsidian">
+                        <!-- Thread Header -->
+                        <div class="px-3.5 py-2.5 bg-charcoal border-b border-white/10 flex items-center gap-3 shrink-0">
+                            <button onclick="closeChatThread()" class="w-8 h-8 rounded-full bg-white/5 text-zinc-300 hover:text-white flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                            <div id="thread-avatar" class="w-9 h-9 rounded-full bg-gold-500/15 border border-gold-400/40 flex items-center justify-center font-serif font-bold text-gold-200 text-xs shrink-0"></div>
+                            <div class="min-w-0 flex-1">
+                                <p id="thread-name" class="text-sm font-semibold text-white truncate"></p>
+                                <p class="text-[10px] text-emerald-400 flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online now
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Messages Container -->
+                        <div id="thread-messages" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+                            <!-- Messages rendered by JS -->
+                        </div>
+
+                        <!-- Message Input -->
+                        <form id="thread-form" class="p-3 bg-charcoal border-t border-white/10 flex items-center gap-2 shrink-0">
+                            <input id="thread-input" type="text" placeholder="Type a polite message..." autocomplete="off" class="flex-1 px-4 py-2.5 rounded-full bg-obsidian border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400 transition-colors">
+                            <button type="submit" class="w-10 h-10 rounded-full bg-gold-gradient text-obsidian flex items-center justify-center hover:brightness-110 transition-all shrink-0">
+                                <i class="fa-solid fa-paper-plane text-xs"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 3: ACCOUNT / PROFILE TAB -->
+                <div id="tab-view-account" class="hidden flex-1 overflow-y-auto no-scrollbar px-4 pt-5 pb-6 space-y-4 screen-enter">
+                    <!-- Profile Hero Card -->
+                    <div class="rounded-2xl bg-gradient-to-br from-surface via-charcoal to-obsidian border border-gold-500/35 p-5 text-center shadow-lg">
+                        <div id="acc-avatar" class="w-20 h-20 mx-auto rounded-full bg-gold-500/15 border-2 border-gold-400 flex items-center justify-center font-serif text-2xl font-bold text-gold-200 mb-3"></div>
+                        <h2 id="acc-name" class="font-serif text-xl font-bold text-white"></h2>
+                        <p id="acc-email" class="text-xs text-zinc-400 mt-0.5"></p>
+                        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gold-gradient text-obsidian text-[10px] font-bold uppercase tracking-wider mt-3 shadow">
+                            <i class="fa-solid fa-circle-check"></i> Verified Paid Member
+                        </div>
+                    </div>
+
+                    <!-- My Details Summary -->
+                    <div class="rounded-2xl bg-charcoal border border-white/10 p-4 space-y-2.5 text-xs">
+                        <p class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold mb-1">Profile Summary</p>
+                        <div class="flex justify-between py-1 border-b border-white/5">
+                            <span class="text-zinc-400">Age / Gender</span>
+                            <span id="acc-age-gender" class="text-white font-medium"></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-white/5">
+                            <span class="text-zinc-400">City &amp; Height</span>
+                            <span id="acc-city-height" class="text-white font-medium"></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-white/5">
+                            <span class="text-zinc-400">Education</span>
+                            <span id="acc-edu" class="text-white font-medium text-right max-w-[60%] truncate"></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-white/5">
+                            <span class="text-zinc-400">Profession</span>
+                            <span id="acc-prof" class="text-white font-medium text-right max-w-[60%] truncate"></span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="text-zinc-400">Partner Pref</span>
+                            <span id="acc-pref" class="text-gold-200 font-medium text-right"></span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="space-y-2.5">
+                        <button onclick="openEditProfile()" class="w-full py-3 rounded-xl bg-charcoal border border-gold-500/35 text-gold-200 text-xs font-semibold hover:bg-gold-500/10 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Profile &amp; Preferences
+                        </button>
+                        <button onclick="logout()" class="w-full py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-semibold hover:bg-red-500/20 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Bottom Navigation Bar -->
+            <nav class="h-16 bg-charcoal/95 backdrop-blur-md border-t border-white/10 grid grid-cols-3 shrink-0 z-20 px-2">
+                <button onclick="goToAppTab('matches')" id="nav-btn-matches" class="nav-tab flex flex-col items-center justify-center gap-1 text-gold-400 transition-colors">
+                    <i class="fa-solid fa-heart text-base"></i>
+                    <span class="text-[10px] font-semibold">Matches</span>
+                </button>
+                <button onclick="goToAppTab('chats')" id="nav-btn-chats" class="nav-tab relative flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors">
+                    <div class="relative">
+                        <i class="fa-solid fa-comment-dots text-base"></i>
+                        <span id="chat-badge" class="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-gold-500 text-obsidian text-[9px] font-bold flex items-center justify-center">2</span>
+                    </div>
+                    <span class="text-[10px] font-semibold">Chats</span>
+                </button>
+                <button onclick="goToAppTab('account')" id="nav-btn-account" class="nav-tab flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 transition-colors">
+                    <i class="fa-solid fa-user text-base"></i>
+                    <span class="text-[10px] font-semibold">Account</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Profile Detail Modal (Inside Phone Frame) -->
+        <div id="modal-profile" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end">
+            <div class="w-full max-h-[88%] rounded-t-3xl bg-charcoal border-t border-gold-500/40 flex flex-col overflow-hidden screen-enter">
+                <div class="p-5 bg-obsidian border-b border-white/10 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-3.5">
+                        <div id="mp-avatar" class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-400/50 flex items-center justify-center font-serif text-xl font-bold text-gold-200"></div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h3 id="mp-name" class="font-serif text-lg font-bold text-white"></h3>
+                                <i class="fa-solid fa-circle-check text-gold-400 text-xs"></i>
+                            </div>
+                            <p id="mp-sub" class="text-[11px] text-zinc-400"></p>
+                            <span id="mp-score" class="inline-block mt-1 px-2 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-300 text-[10px] font-bold"></span>
+                        </div>
+                    </div>
+                    <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-white/5 text-zinc-400 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="p-5 overflow-y-auto no-scrollbar space-y-4 text-xs">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold mb-1">About</p>
+                        <p id="mp-bio" class="text-zinc-300 leading-relaxed"></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="p-3 rounded-xl bg-obsidian border border-white/10">
+                            <p class="text-[10px] text-zinc-500">Education</p>
+                            <p id="mp-edu" class="text-white font-medium mt-0.5"></p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-obsidian border border-white/10">
+                            <p class="text-[10px] text-zinc-500">Profession</p>
+                            <p id="mp-prof" class="text-white font-medium mt-0.5"></p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-obsidian border border-white/10">
+                            <p class="text-[10px] text-zinc-500">Height / Status</p>
+                            <p id="mp-height" class="text-white font-medium mt-0.5"></p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-obsidian border border-white/10">
+                            <p class="text-[10px] text-zinc-500">City / Country</p>
+                            <p id="mp-city" class="text-white font-medium mt-0.5"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold mb-1">Family Background</p>
+                        <p id="mp-family" class="text-zinc-300 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-obsidian border-t border-white/10 flex gap-3 shrink-0">
+                    <button onclick="closeProfileModal()" class="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-zinc-300">
+                        Close
+                    </button>
+                    <button id="mp-chat-btn" class="flex-[1.6] py-3 rounded-xl bg-gold-gradient text-obsidian text-xs font-bold flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-comment-dots"></i>
+                        <span>Send Interest &amp; Chat</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Indicator Bar (Desktop Only) -->
+        <div class="hidden md:flex justify-center pb-2 pt-1 bg-obsidian shrink-0">
+            <div class="w-28 h-1 rounded-full bg-white/20"></div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         APP STATE, MATCHING ALGORITHM & LOGIC
+         ========================================================== -->
+    <script>
+        const STORAGE_KEY = 'aurelia_matrimony_app_v1';
+
+        // Sample Matrimonial Profiles Database
+        const MATCHES_DB = [
+            {
+                id: 1,
+                name: 'Dr. Hira Mansoor',
+                initials: 'HM',
+                gender: 'Bride',
+                age: 26,
+                category: 'Doctors',
+                height: "5'5\"",
+                status: 'Never Married',
+                city: 'Lahore',
+                country: 'Pakistan',
+                education: 'MBBS, King Edward Medical University',
+                profession: 'Pediatrician (FCPS Resident)',
+                bio: 'Warm-hearted, family-oriented, and passionate about medicine and literature. Looking for a kind, well-settled, and respectful partner.',
+                family: 'Father is a Senior Civil Engineer; Mother is a Homemaker. Close-knit educated household in Lahore.'
+            },
+            {
+                id: 2,
+                name: 'Sana Tariq',
+                initials: 'ST',
+                gender: 'Bride',
+                age: 25,
+                category: 'Engineers',
+                height: "5'4\"",
+                status: 'Never Married',
+                city: 'Islamabad',
+                country: 'Pakistan',
+                education: 'BS Software Engineering, NUST',
+                profession: 'AI & Data Systems Engineer',
+                bio: 'Curious, calm, and ambitious. I love balancing a rewarding tech career with quality weekends with family and travel.',
+                family: 'Father runs a pharmaceutical consultancy; Mother is a University Lecturer.'
+            },
+            {
+                id: 3,
+                name: 'Dr. Amna Farooq',
+                initials: 'AF',
+                gender: 'Bride',
+                age: 28,
+                category: 'Doctors',
+                height: "5'6\"",
+                status: 'Never Married',
+                city: 'Karachi',
+                country: 'Pakistan',
+                education: 'BDS, Aga Khan University',
+                profession: 'Consultant Dentist',
+                bio: 'Soft-spoken, artistic, and compassionate. Enjoys interior design, baking, and community health volunteering.',
+                family: 'Father is a Corporate Lawyer; Mother runs a Montessori school.'
+            },
+            {
+                id: 4,
+                name: 'Bilal Ahmed Qureshi',
+                initials: 'BQ',
+                gender: 'Groom',
+                age: 30,
+                category: 'Abroad',
+                height: "5'11\"",
+                status: 'Never Married',
+                city: 'London',
+                country: 'UK',
+                education: 'MSc CS, Imperial College London',
+                profession: 'Senior Software Architect',
+                bio: 'Driven professional residing in London for 7 years. Deeply rooted in Islamic values and family traditions.',
+                family: 'Father is a retired Brigadier; Mother is an educationist.'
+            },
+            {
+                id: 5,
+                name: 'Salman Raza',
+                initials: 'SR',
+                gender: 'Groom',
+                age: 31,
+                category: 'Business',
+                height: "6'0\"",
+                status: 'Never Married',
+                city: 'Sialkot',
+                country: 'Pakistan',
+                education: 'MBA, LUMS',
+                profession: 'Managing Director (Exports)',
+                bio: 'Overseeing a third-generation family export business in Sialkot. Values honesty, humility, and strong family bonds.',
+                family: 'Well-established industrialist family based in Sialkot Cantt.'
+            },
+            {
+                id: 6,
+                name: 'Zainab Malik',
+                initials: 'ZM',
+                gender: 'Bride',
+                age: 27,
+                category: 'Abroad',
+                height: "5'5\"",
+                status: 'Never Married',
+                city: 'Dubai',
+                country: 'UAE',
+                education: 'MSc Finance, University of Manchester',
+                profession: 'Financial Analyst',
+                bio: 'Living in Dubai with family. Seeking a mature, caring, and ambitious life partner who respects tradition and modernity.',
+                family: 'Respectable business family originally from Lahore, settled in Dubai.'
+            }
+        ];
+
+        // Default App State
+        let state = {
+            user: null, // { name, email, password, isPaid, profileComplete, profile: {...}, prefs: {...} }
+            selectedPayment: 'JazzCash',
+            activeChip: 'All',
+            activeChatId: null,
+            conversations: {
+                1: [
+                    { sender: 'them', text: 'Assalam-o-Alaikum! Thank you for showing interest on Aurelia Matrimony.', time: '10:12 AM' }
+                ],
+                2: [
+                    { sender: 'them', text: 'Hello! Glad to connect respectfully with family consent.', time: 'Yesterday' }
+                ]
+            }
+        };
+
+        // Load & Save State with localStorage safety
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn('localStorage unavailable, running in memory.', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Could not persist state.', e);
+            }
+        }
+
+        // Toast Helper
+        let toastTimer;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').textContent = msg;
+            icon.className = isError ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-circle-check text-gold-400';
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        // Live clock in status bar
+        function updateClock() {
+            const now = new Date();
+            const h = now.getHours() % 12 || 12;
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const el = document.getElementById('status-time');
+            if (el) el.textContent = `${h}:${m}`;
+        }
+
+        // Screen Router
+        function renderRoute() {
+            const authScreen = document.getElementById('screen-auth');
+            const paywallScreen = document.getElementById('screen-paywall');
+            const setupScreen = document.getElementById('screen-setup');
+            const appShell = document.getElementById('main-app-shell');
+
+            authScreen.classList.add('hidden');
+            paywallScreen.classList.add('hidden');
+            setupScreen.classList.add('hidden');
+            appShell.classList.add('hidden');
+
+            if (!state.user) {
+                authScreen.classList.remove('hidden');
+            } else if (!state.user.isPaid) {
+                paywallScreen.classList.remove('hidden');
+            } else if (!state.user.profileComplete) {
+                populateSetupForm();
+                document.getElementById('btn-cancel-setup').classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+            } else {
+                appShell.classList.remove('hidden');
+                goToAppTab('matches');
+            }
+        }
+
+        // Auth Tab Switcher
+        function switchAuthTab(tab) {
+            const loginBtn = document.getElementById('tab-login');
+            const signupBtn = document.getElementById('tab-signup');
+            const loginForm = document.getElementById('form-login');
+            const signupForm = document.getElementById('form-signup');
+
+            if (tab === 'login') {
+                loginBtn.className = 'py-2.5 rounded-lg text-xs font-semibold bg-gold-gradient text-obsidian transition-all';
+                signupBtn.className = 'py-2.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all';
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupBtn.className = 'py-2.5 rounded-lg text-xs font-semibold bg-gold-gradient text-obsidian transition-all';
+                loginBtn.className = 'py-2.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all';
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        // Login Submit
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (state.user && state.user.email === email && state.user.password === password) {
+                showToast('Welcome back!');
+                renderRoute();
+                return;
+            }
+            // Create a session requiring one-time fee if new login
+            state.user = {
+                name: email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+                email,
+                password,
+                isPaid: false,
+                profileComplete: false,
+                profile: null,
+                prefs: null
+            };
+            saveState();
+            showToast('Logged in! Please complete registration.');
+            renderRoute();
+        });
+
+        // Sign Up Submit
+        document.getElementById('form-signup').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+
+            state.user = {
+                name,
+                email,
+                password,
+                isPaid: false,
+                profileComplete: false,
+                profile: null,
+                prefs: null
+            };
+            saveState();
+            showToast('Account created! Complete one-time fee.');
+            renderRoute();
+        });
+
+        // Demo Account Button
+        function loginDemoAccount() {
+            state.user = {
+                name: 'Hamza Qureshi',
+                email: 'demo@aurelia.pk',
+                password: 'demo',
+                isPaid: false,
+                profileComplete: false,
+                profile: null,
+                prefs: null
+            };
+            saveState();
+            showToast('Demo account loaded!');
+            renderRoute();
+        }
+
+        // Logout
+        function logout() {
+            state.user = null;
+            saveState();
+            showToast('Logged out successfully.');
+            renderRoute();
+        }
+
+        // Payment Method Selection
+        function selectPaymentMethod(method) {
+            state.selectedPayment = method;
+            document.querySelectorAll('.pay-method-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-method') === method;
+                btn.className = isSelected
+                    ? 'pay-method-btn w-full p-3.5 rounded-xl bg-charcoal border border-gold-400 flex items-center justify-between transition-all'
+                    : 'pay-method-btn w-full p-3.5 rounded-xl bg-charcoal border border-white/10 flex items-center justify-between transition-all';
+                const icon = btn.querySelector('.check-icon');
+                icon.className = isSelected ? 'fa-solid fa-circle-check text-gold-400 check-icon' : 'fa-regular fa-circle text-zinc-600 check-icon';
+            });
+        }
+
+        // Process One-Time Fee
+        function processOneTimePayment() {
+            const btn = document.getElementById('btn-pay-unlock');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Verifying ' + state.selectedPayment + '...</span>';
+
+            setTimeout(() => {
+                state.user.isPaid = true;
+                saveState();
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-lock-open text-xs"></i><span>Pay Rs. 1,500 &amp; Unlock App</span>';
+                showToast('Payment Verified! App Unlocked.');
+                renderRoute();
+            }, 950);
+        }
+
+        // Populate Setup Form
+        function populateSetupForm() {
+            if (!state.user || !state.user.profile) return;
+            const p = state.user.profile;
+            const pr = state.user.prefs || {};
+            document.getElementById('prof-gender').value = p.gender || 'Groom';
+            document.getElementById('prof-age').value = p.age || 27;
+            document.getElementById('prof-height').value = p.height || "5'10\"";
+            document.getElementById('prof-city').value = p.city || 'Sialkot';
+            document.getElementById('prof-education').value = p.education || '';
+            document.getElementById('prof-profession').value = p.profession || '';
+            document.getElementById('prof-family').value = p.family || '';
+
+            document.getElementById('pref-min-age').value = pr.minAge || 22;
+            document.getElementById('pref-max-age').value = pr.maxAge || 30;
+            document.getElementById('pref-city').value = pr.city || '';
+            document.getElementById('pref-profession').value = pr.profession || 'Any';
+        }
+
+        function openEditProfile() {
+            populateSetupForm();
+            document.getElementById('btn-cancel-setup').classList.remove('hidden');
+            document.getElementById('main-app-shell').classList.add('hidden');
+            document.getElementById('screen-setup').classList.remove('hidden');
+        }
+
+        // Save Profile Setup
+        document.getElementById('form-profile-setup').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.user.profile = {
+                gender: document.getElementById('prof-gender').value,
+                age: Number(document.getElementById('prof-age').value),
+                height: document.getElementById('prof-height').value.trim(),
+                city: document.getElementById('prof-city').value.trim(),
+                education: document.getElementById('prof-education').value.trim(),
+                profession: document.getElementById('prof-profession').value.trim(),
+                family: document.getElementById('prof-family').value.trim()
+            };
+            state.user.prefs = {
+                minAge: Number(document.getElementById('pref-min-age').value),
+                maxAge: Number(document.getElementById('pref-max-age').value),
+                city: document.getElementById('pref-city').value.trim(),
+                profession: document.getElementById('pref-profession').value
+            };
+            state.user.profileComplete = true;
+            saveState();
+            showToast('Profile saved! Matches updated.');
+            renderRoute();
+        });
+
+        // Bottom Nav Switcher
+        function goToAppTab(tab) {
+            document.getElementById('screen-setup').classList.add('hidden');
+            document.getElementById('main-app-shell').classList.remove('hidden');
+
+            const views = {
+                matches: document.getElementById('tab-view-matches'),
+                chats: document.getElementById('tab-view-chats'),
+                account: document.getElementById('tab-view-account')
+            };
+            const titles = {
+                matches: 'Smart Matches',
+                chats: 'Live Messages',
+                account: 'My Account'
+            };
+
+            Object.keys(views).forEach(k => views[k].classList.add('hidden'));
+            views[tab].classList.remove('hidden');
+            document.getElementById('header-title').textContent = titles[tab];
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('text-gold-400');
+                btn.classList.add('text-zinc-400');
+            });
+            const activeBtn = document.getElementById(`nav-btn-${tab}`);
+            activeBtn.classList.remove('text-zinc-400');
+            activeBtn.classList.add('text-gold-400');
+
+            if (tab === 'matches') renderMatches();
+            if (tab === 'chats') {
+                closeChatThread();
+                renderChatList();
+            }
+            if (tab === 'account') renderAccountTab();
+        }
+
+        // Compatibility Scoring Algorithm
+        function calculateScore(match) {
+            if (!state.user || !state.user.prefs) return 75;
+            const prefs = state.user.prefs;
+            const myGender = state.user.profile ? state.user.profile.gender : 'Groom';
+            let score = 58;
+
+            // Opposite gender boost
+            if (myGender !== match.gender) score += 16;
+
+            // Age range boost
+            if (match.age >= prefs.minAge && match.age <= prefs.maxAge) score += 12;
+
+            // City boost
+            if (prefs.city && match.city.toLowerCase().includes(prefs.city.toLowerCase())) score += 8;
+
+            // Profession / Category boost
+            if (prefs.profession === 'Any' || prefs.profession === match.category) score += 6;
+
+            return Math.min(98, score);
+        }
+
+        // Filter Chips
+        document.querySelectorAll('.chip-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.activeChip = btn.getAttribute('data-chip');
+                document.querySelectorAll('.chip-btn').forEach(b => {
+                    b.className = 'chip-btn shrink-0 px-4 py-1.5 rounded-full text-[11px] font-medium bg-charcoal border border-white/10 text-zinc-300 transition-all';
+                });
+                btn.className = 'chip-btn shrink-0 px-4 py-1.5 rounded-full text-[11px] font-semibold bg-gold-gradient text-obsidian transition-all';
+                renderMatches();
+            });
+        });
+
+        // Render Smart Matches Feed
+        function renderMatches() {
+            const container = document.getElementById('matches-list');
+            container.innerHTML = '';
+
+            let scored = MATCHES_DB.map(m => ({ ...m, score: calculateScore(m) }));
+            scored.sort((a, b) => b.score - a.score);
+
+            if (state.activeChip === 'Best Match') {
+                scored = scored.filter(m => m.score >= 82);
+            } else if (state.activeChip !== 'All') {
+                scored = scored.filter(m => m.category === state.activeChip);
+            }
+
+            if (scored.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-14 px-4 rounded-2xl bg-charcoal border border-white/10">
+                        <i class="fa-regular fa-compass text-3xl text-gold-400/60 mb-3"></i>
+                        <p class="text-sm font-semibold text-white">No matches in this filter</p>
+                        <p class="text-xs text-zinc-400 mt-1">Try switching back to "All" matches.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            scored.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl bg-charcoal border border-white/10 p-4 space-y-3.5 hover:border-gold-500/40 transition-all';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-500/20 to-surface border border-gold-400/40 flex items-center justify-center font-serif text-lg font-bold text-gold-200 shrink-0">
+                            ${m.initials}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h3 class="font-serif text-base font-bold text-white truncate flex items-center gap-1.5">
+                                        <span>${m.name}</span>
+                                        <i class="fa-solid fa-circle-check text-gold-400 text-[10px]"></i>
+                                    </h3>
+                                    <p class="text-[11px] text-zinc-400">${m.age} yrs &bull; ${m.height} &bull; ${m.city}, ${m.country}</p>
+                                </div>
+                                <span class="shrink-0 px-2 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-300 text-[10px] font-bold">
+                                    ${m.score}% Match
+                                </span>
+                            </div>
+                            <div class="mt-2 space-y-1 text-[11px] text-zinc-300">
+                                <p class="truncate"><i class="fa-solid fa-briefcase text-gold-400/80 w-4 text-[10px]"></i> ${m.profession}</p>
+                                <p class="truncate"><i class="fa-solid fa-graduation-cap text-gold-400/80 w-4 text-[10px]"></i> ${m.education}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/5">
+                        <button onclick="openProfileModal(${m.id}, ${m.score})" class="py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-white transition-colors">
+                            View Profile
+                        </button>
+                        <button onclick="startChatWith(${m.id})" class="py-2 rounded-xl bg-gold-gradient text-obsidian text-[11px] font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-regular fa-comment-dots"></i> Send Interest
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Profile Detail Modal
+        function openProfileModal(id, score) {
+            const m = MATCHES_DB.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('mp-avatar').textContent = m.initials;
+            document.getElementById('mp-name').textContent = m.name;
+            document.getElementById('mp-sub').textContent = `${m.age} yrs • ${m.gender} • ${m.category}`;
+            document.getElementById('mp-score').textContent = `${score}% Compatibility Match`;
+            document.getElementById('mp-bio').textContent = m.bio;
+            document.getElementById('mp-edu').textContent = m.education;
+            document.getElementById('mp-prof').textContent = m.profession;
+            document.getElementById('mp-height').textContent = `${m.height} • ${m.status}`;
+            document.getElementById('mp-city').textContent = `${m.city}, ${m.country}`;
+            document.getElementById('mp-family').textContent = m.family;
+            document.getElementById('mp-chat-btn').onclick = () => {
+                closeProfileModal();
+                startChatWith(m.id);
+            };
+            document.getElementById('modal-profile').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('modal-profile').classList.add('hidden');
+        }
+
+        // Real-Time Chat Logic
+        function renderChatList() {
+            const list = document.getElementById('chat-list-view');
+            list.innerHTML = '';
+            const ids = Object.keys(state.conversations).map(Number);
+
+            document.getElementById('chat-badge').textContent = ids.length;
+            document.getElementById('chat-badge').classList.toggle('hidden', ids.length === 0);
+
+            if (ids.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-16 px-5">
+                        <i class="fa-regular fa-comments text-3xl text-gold-400/50 mb-3"></i>
+                        <p class="text-sm font-semibold text-white">No active chats yet</p>
+                        <p class="text-xs text-zinc-400 mt-1">Tap "Send Interest" on any match to start chatting.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            ids.forEach(id => {
+                const m = MATCHES_DB.find(x => x.id === id);
+                if (!m) return;
+                const msgs = state.conversations[id] || [];
+                const last = msgs.length ? msgs[msgs.length - 1] : { text: 'Start a conversation...', time: '' };
+
+                const row = document.createElement('button');
+                row.className = 'w-full px-4 py-3.5 flex items-center gap-3.5 hover:bg-charcoal transition-colors text-left';
+                row.onclick = () => openChatThread(id);
+                row.innerHTML = `
+                    <div class="w-12 h-12 rounded-full bg-gold-500/15 border border-gold-400/40 flex items-center justify-center font-serif font-bold text-gold-200 text-sm shrink-0">
+                        ${m.initials}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-semibold text-white truncate">${m.name}</p>
+                            <span class="text-[10px] text-zinc-500 shrink-0">${last.time}</span>
+                        </div>
+                        <p class="text-xs text-zinc-400 truncate mt-0.5">${last.text}</p>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function startChatWith(id) {
+            if (!state.conversations[id]) {
+                state.conversations[id] = [];
+                saveState();
+            }
+            goToAppTab('chats');
+            openChatThread(id);
+        }
+
+        function openChatThread(id) {
+            const m = MATCHES_DB.find(x => x.id === id);
+            if (!m) return;
+            state.activeChatId = id;
+            document.getElementById('thread-avatar').textContent = m.initials;
+            document.getElementById('thread-name').textContent = m.name;
+            document.getElementById('chat-list-view').classList.add('hidden');
+            document.getElementById('chat-thread-view').classList.remove('hidden');
+            renderThreadMessages();
+        }
+
+        function closeChatThread() {
+            state.activeChatId = null;
+            document.getElementById('chat-thread-view').classList.add('hidden');
+            document.getElementById('chat-list-view').classList.remove('hidden');
+            renderChatList();
+        }
+
+        function renderThreadMessages() {
+            const box = document.getElementById('thread-messages');
+            const msgs = state.conversations[state.activeChatId] || [];
+            box.innerHTML = '';
+
+            if (msgs.length === 0) {
+                box.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center px-6 text-zinc-500">
+                        <i class="fa-regular fa-paper-plane text-2xl text-gold-400/50 mb-2"></i>
+                        <p class="text-xs text-zinc-300">Send a polite greeting to start the conversation.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            msgs.forEach(msg => {
+                const isMe = msg.sender === 'me';
+                const row = document.createElement('div');
+                row.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+                row.innerHTML = `
+                    <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${isMe ? 'bg-gold-gradient text-obsidian font-medium rounded-br-sm' : 'bg-charcoal border border-white/10 text-zinc-100 rounded-bl-sm'}">
+                        <p>${msg.text}</p>
+                        <p class="text-[9px] mt-1 ${isMe ? 'text-obsidian/70 text-right' : 'text-zinc-500'}">${msg.time}</p>
+                    </div>
+                `;
+                box.appendChild(row);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // Send Message + Instant Simulated Reply
+        document.getElementById('thread-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('thread-input');
+            const text = input.value.trim();
+            if (!text || !state.activeChatId) return;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (!state.conversations[state.activeChatId]) state.conversations[state.activeChatId] = [];
+            state.conversations[state.activeChatId].push({ sender: 'me', text, time });
+            input.value = '';
+            saveState();
+            renderThreadMessages();
+
+            const targetId = state.activeChatId;
+            setTimeout(() => {
+                const replies = [
+                    'Wa Alaikum Assalam! Thank you for your polite message.',
+                    'I appreciate you reaching out respectfully. Let me share this with my family.',
+                    'That sounds very thoughtful! Where are your parents currently based?',
+                    'Thank you for sharing. We value sincerity and education very much.'
+                ];
+                const reply = replies[Math.floor(Math.random() * replies.length)];
+                const rTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                state.conversations[targetId].push({ sender: 'them', text: reply, time: rTime });
+                saveState();
+                if (state.activeChatId === targetId) renderThreadMessages();
+            }, 850);
+        });
+
+        // Render Account Tab
+        function renderAccountTab() {
+            if (!state.user) return;
+            const u = state.user;
+            const p = u.profile || {};
+            const pr = u.prefs || {};
+            const initials = (u.name || 'U').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+
+            document.getElementById('acc-avatar').textContent = initials;
+            document.getElementById('acc-name').textContent = u.name;
+            document.getElementById('acc-email').textContent = u.email;
+            document.getElementById('acc-age-gender').textContent = `${p.age || '-'} yrs • ${p.gender || '-'}`;
+            document.getElementById('acc-city-height').textContent = `${p.city || '-'} • ${p.height || '-'}`;
+            document.getElementById('acc-edu').textContent = p.education || '-';
+            document.getElementById('acc-prof').textContent = p.profession || '-';
+            document.getElementById('acc-pref').textContent = `${pr.minAge || 22}-${pr.maxAge || 30} yrs • ${pr.city || 'Any City'}`;
+        }
+
+        // Boot App
+        window.onload = () => {
+            updateClock();
+            setInterval(updateClock, 30000);
+            loadState();
+            renderRoute();
+        };
+    </script>
+</body>
+</html>
